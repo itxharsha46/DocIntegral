@@ -1,0 +1,5 @@
+{
+  "name": "DocIntegral",
+  "description": "Professional-grade 100% offline KYC validator. Uses local OCR (Tesseract.js) and regex patterns for instant, private document verification. Supports PAN and Aadhaar cards with zero data leakage.",
+  "requestFramePermissions": []
+}
