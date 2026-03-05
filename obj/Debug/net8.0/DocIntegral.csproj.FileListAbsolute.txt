@@ -1,0 +1,76 @@
+C:\Users\itxha\Downloads\ID Validator\bin\Debug\net8.0\metadata.json
+C:\Users\itxha\Downloads\ID Validator\bin\Debug\net8.0\package-lock.json
+C:\Users\itxha\Downloads\ID Validator\bin\Debug\net8.0\package.json
+C:\Users\itxha\Downloads\ID Validator\bin\Debug\net8.0\tsconfig.json
+C:\Users\itxha\Downloads\ID Validator\bin\Debug\net8.0\DocIntegral.staticwebassets.endpoints.json
+C:\Users\itxha\Downloads\ID Validator\bin\Debug\net8.0\DocIntegral.exe
+C:\Users\itxha\Downloads\ID Validator\bin\Debug\net8.0\DocIntegral.deps.json
+C:\Users\itxha\Downloads\ID Validator\bin\Debug\net8.0\DocIntegral.runtimeconfig.json
+C:\Users\itxha\Downloads\ID Validator\bin\Debug\net8.0\DocIntegral.dll
+C:\Users\itxha\Downloads\ID Validator\bin\Debug\net8.0\DocIntegral.pdb
+C:\Users\itxha\Downloads\ID Validator\bin\Debug\net8.0\Microsoft.AspNetCore.OpenApi.dll
+C:\Users\itxha\Downloads\ID Validator\bin\Debug\net8.0\Microsoft.OpenApi.dll
+C:\Users\itxha\Downloads\ID Validator\bin\Debug\net8.0\Swashbuckle.AspNetCore.Swagger.dll
+C:\Users\itxha\Downloads\ID Validator\bin\Debug\net8.0\Swashbuckle.AspNetCore.SwaggerGen.dll
+C:\Users\itxha\Downloads\ID Validator\bin\Debug\net8.0\Swashbuckle.AspNetCore.SwaggerUI.dll
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\DocIntegral.csproj.AssemblyReference.cache
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\DocIntegral.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\DocIntegral.AssemblyInfoInputs.cache
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\DocIntegral.AssemblyInfo.cs
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\DocIntegral.csproj.CoreCompileInputs.cache
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\DocIntegral.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\DocIntegral.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\scopedcss\bundle\DocIntegral.styles.css
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\staticwebassets.build.json
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\staticwebassets.development.json
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\swae.build.ex.cache
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\DocInteg.99367AB9.Up2Date
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\DocIntegral.dll
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\refint\DocIntegral.dll
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\DocIntegral.pdb
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\DocIntegral.genruntimeconfig.cache
+C:\Users\itxha\Downloads\ID Validator\obj\Debug\net8.0\ref\DocIntegral.dll
+C:\Users\itxha\Downloads\govt-id-validator\bin\Debug\net8.0\metadata.json
+C:\Users\itxha\Downloads\govt-id-validator\bin\Debug\net8.0\tsconfig.json
+C:\Users\itxha\Downloads\govt-id-validator\bin\Debug\net8.0\DocIntegral.staticwebassets.endpoints.json
+C:\Users\itxha\Downloads\govt-id-validator\bin\Debug\net8.0\package-lock.json
+C:\Users\itxha\Downloads\govt-id-validator\bin\Debug\net8.0\package.json
+C:\Users\itxha\Downloads\govt-id-validator\bin\Debug\net8.0\DocIntegral.exe
+C:\Users\itxha\Downloads\govt-id-validator\bin\Debug\net8.0\DocIntegral.deps.json
+C:\Users\itxha\Downloads\govt-id-validator\bin\Debug\net8.0\DocIntegral.runtimeconfig.json
+C:\Users\itxha\Downloads\govt-id-validator\bin\Debug\net8.0\DocIntegral.dll
+C:\Users\itxha\Downloads\govt-id-validator\bin\Debug\net8.0\DocIntegral.pdb
+C:\Users\itxha\Downloads\govt-id-validator\bin\Debug\net8.0\Microsoft.AspNetCore.OpenApi.dll
+C:\Users\itxha\Downloads\govt-id-validator\bin\Debug\net8.0\Microsoft.OpenApi.dll
+C:\Users\itxha\Downloads\govt-id-validator\bin\Debug\net8.0\Swashbuckle.AspNetCore.Swagger.dll
+C:\Users\itxha\Downloads\govt-id-validator\bin\Debug\net8.0\Swashbuckle.AspNetCore.SwaggerGen.dll
+C:\Users\itxha\Downloads\govt-id-validator\bin\Debug\net8.0\Swashbuckle.AspNetCore.SwaggerUI.dll
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\DocIntegral.csproj.AssemblyReference.cache
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\DocIntegral.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\DocIntegral.AssemblyInfoInputs.cache
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\DocIntegral.AssemblyInfo.cs
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\DocIntegral.csproj.CoreCompileInputs.cache
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\DocIntegral.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\DocIntegral.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\scopedcss\bundle\DocIntegral.styles.css
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\staticwebassets.build.json
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\staticwebassets.development.json
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\swae.build.ex.cache
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\DocInteg.99367AB9.Up2Date
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\DocIntegral.dll
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\refint\DocIntegral.dll
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\DocIntegral.pdb
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\DocIntegral.genruntimeconfig.cache
+C:\Users\itxha\Downloads\govt-id-validator\obj\Debug\net8.0\ref\DocIntegral.dll
