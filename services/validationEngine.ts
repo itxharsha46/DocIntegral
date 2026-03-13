@@ -1,14 +1,11 @@
-
 import { DocType, ValidationResult } from '../types';
 
 export const patterns = {
   AADHAAR: /[2-9]{1}[0-9]{3}\s[0-9]{4}\s[0-9]{4}|[2-9]{1}[0-9]{11}/,
   PAN: /[A-Z]{5}[0-9]{4}[A-Z]{1}/,
   VOTER_ID: /[A-Z]{3}[0-9]{7}/,
-  PASSPORT: /[A-Z]{1,2}[0-9]{6,8}/,
-  PASSBOOK: /(ACCOUNT|A\/C|IFSC|BRANCH|BANK|SAVINGS|PASSBOOK|STATEMENT)/i
+  PASSPORT: /[A-Z]{1,2}[0-9]{6,8}/
 };
-
 
 // Verhoeff Algorithm for Aadhaar Validation
 const d = [
@@ -208,21 +205,61 @@ export const identifyAndValidate = (text: string): ValidationResult => {
     };
   }
 
-  // 2. PAN Check
+// 2. PAN Check
   const panMatch = upperText.match(patterns.PAN);
   if (panMatch && (upperText.includes('INCOME TAX') || upperText.includes('PERMANENT ACCOUNT') || upperText.includes('CARD'))) {
+    const panNumber = panMatch[0];
+    const fourthChar = panNumber.charAt(3); // Status (P = Person)
+    const fifthChar = panNumber.charAt(4);  // First letter of Surname
+
+    let panAdvancedMessage = "PAN pattern and official keywords detected.";
+    let panConfidence = 0.98;
+    let finalStatus: 'valid' | 'warning' | 'error' = 'valid';
+
+    // Advanced Name-Match Logic
+    if (fullNameHeuristic && fullNameHeuristic !== "NOT DETECTED" && fullNameHeuristic.length > 1) {
+      const nameParts = fullNameHeuristic.split(' ').filter(p => p.length > 0);
+      // Grab the last word in the extracted name as the surname
+      const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : nameParts[0];
+      const expectedFifthChar = lastName.charAt(0).toUpperCase();
+
+      if (fourthChar === 'P') {
+        if (fifthChar === expectedFifthChar) {
+          panAdvancedMessage = `✅ Advanced Security Check Passed: PAN 5th letter '${fifthChar}' perfectly matches surname '${lastName}'.`;
+          panConfidence = 1.0;
+        } else {
+          panAdvancedMessage = `⚠️ Security Warning: PAN 5th letter is '${fifthChar}', but extracted surname is '${lastName}'. Possible forgery or OCR noise.`;
+          panConfidence = 0.75;
+          finalStatus = 'warning';
+        }
+      } else {
+        panAdvancedMessage = `⚠️ Notice: PAN 4th letter is '${fourthChar}'. This indicates a Non-Individual entity (Company/Trust), not a person.`;
+        finalStatus = 'warning';
+      }
+    }
+
+    const nameParts = fullNameHeuristic.split(' ').filter(p => p.length > 0);
+      const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : nameParts[0];
+      const expectedFifthChar = lastName.charAt(0).toUpperCase();
+
+      // --- ADD THIS TO PEEK INTO THE OCR'S BRAIN ---
+      console.log("🧠 FULL NAME READ BY AI:", fullNameHeuristic);
+      console.log("🔍 EXTRACTED SURNAME:", lastName);
+      console.log(`⚖️ COMPARING: PAN Letter '${fifthChar}' vs Surname Letter '${expectedFifthChar}'`);
+      // ----------------------------------------------
+
     return {
       isValid: true,
-      status: 'valid',
-      extractedId: panMatch[0],
-      message: "PAN pattern and official keywords detected.",
+      status: finalStatus,
+      extractedId: panNumber,
+      message: panAdvancedMessage,
       identifiedType: 'PAN',
       documentType: 'PAN Card',
       docType: 'PAN',
-      confidence: 0.98,
+      confidence: panConfidence,
       extractedData: {
         fullName: fullNameHeuristic,
-        panNumber: panMatch[0],
+        panNumber: panNumber,
         fatherName: "NOT DETECTED",
         dateOfBirth: dob,
         isValidFormat: true
@@ -414,7 +451,175 @@ export const getDisplayName = (type: DocType): string => {
     case 'PAN': return 'PAN Card';
     case 'VOTER_ID': return 'Voter ID Card';
     case 'PASSPORT': return 'Indian Passport';
-    case 'PASSBOOK': return 'Bank Passbook';
     default: return 'Unrecognized Document';
+  }
+};
+
+// ============================================================================
+// NEW DATABASE & AUTHENTICATION INTEGRATION
+// ============================================================================
+
+const API_BASE_URL = 'http://localhost:5000/api';
+
+/**
+ * Retrieves the JWT token from local storage
+ */
+export const getAuthToken = () => {
+    return localStorage.getItem('jwt_token');
+};
+
+/**
+ * Logs a user in and saves the secure token
+ */
+export const loginToBackend = async (username: string, password: string) => {
+  try {
+    const response = await fetch('http://127.0.0.1:5000/api/Auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      localStorage.setItem('jwt_token', data.token || data.Token);
+      localStorage.setItem('user_role', data.role || data.Role || 'User'); 
+      return { success: true };
+    } else {
+      return { success: false, message: data };
+    }
+  } catch (error) {
+    return { success: false, message: "Server connection failed." };
+  }
+};
+
+/**
+ * Retrieves the user's role
+ */
+export const getUserRole = () => {
+  return localStorage.getItem('user_role');
+};
+
+/**
+ * Sends the extracted ID from your scanner to the .NET SQLite Database for validation
+ */
+export const verifyAgainstSecureDatabase = async (docType: string, docNumber: string) => {
+    const token = getAuthToken();
+
+    if (!token) {
+        return { isValid: false, message: "Authentication required. Please log in first." };
+    }
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/Document/validate`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}` 
+            },
+            body: JSON.stringify({ 
+                documentType: docType, 
+                documentNumber: docNumber 
+            }),
+        });
+
+        // --- THE TRIPWIRE ---
+        if (response.status === 401) {
+            window.dispatchEvent(new Event('auth_expired'));
+            return { isValid: false, message: "Session expired. Please log in again." };
+        }
+        // --------------------
+
+        return await response.json(); 
+    } catch (error) {
+        console.error("Database connection error:", error);
+        return { isValid: false, message: "Could not connect to the secure database." };
+    }
+};
+
+// ==========================================
+// ADMIN DASHBOARD API CALLS
+// ==========================================
+
+export const fetchAllSavedIds = async () => {
+  try {
+    const token = getAuthToken();
+    const response = await fetch('http://127.0.0.1:5000/api/Document/all-ids', { // <--- THE FIXED LINK
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    // --- THE TRIPWIRE ---
+    if (response.status === 401) {
+      window.dispatchEvent(new Event('auth_expired'));
+      return [];
+    }
+    // --------------------
+
+    if (!response.ok) return [];
+    return await response.json();
+  } catch (error) {
+    console.error("Fetch error", error);
+    return [];
+  }
+};
+
+export const deleteSavedId = async (id: number) => {
+  const token = getAuthToken();
+  try {
+    const response = await fetch(`http://127.0.0.1:5000/api/Document/delete-id/${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    // --- THE TRIPWIRE ---
+    if (response.status === 401) {
+      window.dispatchEvent(new Event('auth_expired'));
+      return false; // MUST RETURN FALSE, NOT AN EMPTY ARRAY
+    }
+    // --------------------
+
+    return response.ok;
+  } catch (error) {
+    console.error("Failed to delete ID", error);
+    return false;
+  }
+};
+
+export const addNewSavedId = async (documentType: string, documentNumber: string) => {
+  const token = getAuthToken(); 
+  try {
+    const response = await fetch('http://127.0.0.1:5000/api/Document/add-id', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}` 
+      },
+      body: JSON.stringify({ documentType, documentNumber })
+    });
+
+    // --- THE TRIPWIRE ---
+    if (response.status === 401) {
+      window.dispatchEvent(new Event('auth_expired'));
+      return false; // MUST RETURN FALSE, NOT AN EMPTY ARRAY
+    }
+    // --------------------
+
+    return response.ok;
+  } catch (error) {
+    console.error("Failed to add ID", error);
+    return false;
+  }
+};
+
+export const createNewUser = async (username: string, password: string, role: string) => {
+  try {
+    const response = await fetch('http://127.0.0.1:5000/api/Auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password, role })
+    });
+    return response.ok;
+  } catch (error) {
+    console.error("Failed to create user", error);
+    return false;
   }
 };

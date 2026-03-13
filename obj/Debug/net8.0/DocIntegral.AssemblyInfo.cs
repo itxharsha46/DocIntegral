@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DocIntegral")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7fc0e92709607ad748f2a8124b38fbcfac4c22e7")]
 [assembly: System.Reflection.AssemblyProductAttribute("DocIntegral")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DocIntegral")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

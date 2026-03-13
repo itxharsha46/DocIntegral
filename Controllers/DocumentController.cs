@@ -1,8 +1,12 @@
-
 using Microsoft.AspNetCore.Mvc;
 using System.Text.RegularExpressions;
 using System.Collections.Generic;
 using System.Linq;
+using DocIntegral.Data; // Added to access AppDbContext
+using Microsoft.EntityFrameworkCore; // Added for database querying
+using Microsoft.AspNetCore.Authorization; // Added for security
+using DocIntegral.Models; // Added to access GovernmentIdRecord
+using System.Threading.Tasks; // Added for async tasks
 
 namespace DocIntegral.Api.Controllers;
 
@@ -23,10 +27,27 @@ public class ValidationResult
     public Dictionary<string, string> Fields { get; set; } = new();
 }
 
+// Added to map the incoming JSON from React for the double-check
+public class ValidationRequest
+{
+    public string DocumentType { get; set; } = "";
+    public string DocumentNumber { get; set; } = "";
+}
+
 [ApiController]
 [Route("api/[controller]")]
 public class DocumentController : ControllerBase
 {
+    // --- NEW: Database Connection ---
+    private readonly AppDbContext _context;
+
+    public DocumentController(AppDbContext context)
+    {
+        _context = context;
+    }
+    // --------------------------------
+
+    // --- YOUR EXACT ORIGINAL OCR VERIFY ENDPOINT ---
     [HttpPost("verify")]
     public IActionResult Verify([FromBody] TextVerificationRequest request)
     {
@@ -45,14 +66,13 @@ public class DocumentController : ControllerBase
     {
         string upperText = Regex.Replace(text.ToUpper(), @"\s+", " ");
         
-        // Define scoring criteria for each document type
+        // Define scoring criteria for each document type (Passbook excluded)
         var scores = new Dictionary<string, double>
         {
             { "PAN", CalculateScore(upperText, new[] { "INCOME TAX", "PERMANENT ACCOUNT", "TAX DEPARTMENT", "GOVT. OF INDIA" }, @"[A-Z]{5}[0-9]{4}[A-Z]") },
             { "AADHAAR", CalculateScore(upperText, new[] { "AADHAAR", "UNIQUE IDENTIFICATION", "UIDAI", "GOVERNMENT OF INDIA" }, @"[0-9]{4}\s?[0-9]{4}\s?[0-9]{4}") },
             { "VOTER_ID", CalculateScore(upperText, new[] { "ELECTION COMMISSION", "ELECTORAL", "EPIC", "VOTER ID", "IDENTITY CARD" }, @"[A-Z]{3}[0-9]{7}") },
-            { "PASSPORT", CalculateScore(upperText, new[] { "PASSPORT", "REPUBLIC OF INDIA", "P<IND", "SURNAME", "GIVEN NAMES" }, @"[A-Z][0-9]{7}") },
-            { "PASSBOOK", CalculateScore(upperText, new[] { "PASSBOOK", "PASS BOOK", "IFSC", "MICR", "BRANCH", "ACCOUNT NO", "SAVINGS", "STATEMENT", "UNION BANK" }, @"[0-9]{9,18}") }
+            { "PASSPORT", CalculateScore(upperText, new[] { "PASSPORT", "REPUBLIC OF INDIA", "P<IND", "SURNAME", "GIVEN NAMES" }, @"[A-Z][0-9]{7}") }
         };
 
         // Strict Exclusion: If banking keywords are found, it's NOT an Aadhaar card
@@ -103,14 +123,77 @@ public class DocumentController : ControllerBase
                 res.ExtractedId = Regex.Match(text, @"[A-Z][0-9]{7}").Value;
                 res.Message = "Official Passport document identified.";
                 break;
-            case "PASSBOOK":
-                res.DocumentType = "Bank Passbook";
-                res.ExtractedId = Regex.Match(text, @"[0-9]{9,18}").Value;
-                res.Message = "Banking record validated via financial markers.";
-                break;
         }
 
         if (string.IsNullOrEmpty(res.ExtractedId)) res.ExtractedId = "Pattern Illegible";
         return res;
+    }
+
+    // =================================================================================
+    // --- NEW: SECURE DATABASE ENDPOINTS ---
+    // =================================================================================
+
+    // 1. DATA ENTRY PORTAL (For Swagger testing)
+    [HttpPost("add-id")]
+    [Authorize(Roles = "Admin")] // <--- Changed from AllowAnonymous!
+    public async Task<IActionResult> AddValidId([FromBody] GovernmentIdRecord request)
+    {
+        // Remove spaces for clean database storage
+        string cleanNumber = request.DocumentNumber.Replace(" ", "");
+
+        if (await _context.GovernmentIds.AnyAsync(g => g.DocumentNumber == cleanNumber))
+            return BadRequest("This ID is already in the database.");
+
+        request.DocumentNumber = cleanNumber;
+        _context.GovernmentIds.Add(request);
+        await _context.SaveChangesAsync();
+        
+        return Ok(new { Message = $"Successfully saved {request.DocumentType} ({request.DocumentNumber}) to the secure database!" });
+    }
+
+    // 2. THE SECURE VALIDATOR (Called by React after OCR)
+    [HttpPost("validate")]
+    [Authorize] // Requires the JWT Token
+    public async Task<IActionResult> ValidateDocument([FromBody] ValidationRequest request)
+    {
+        // Clean the incoming number to match database format
+        string cleanNumber = request.DocumentNumber.Replace(" ", "");
+
+        var isValidInDb = await _context.GovernmentIds
+            .AnyAsync(g => g.DocumentNumber == cleanNumber && g.DocumentType == request.DocumentType);
+
+        if (isValidInDb)
+        {
+            return Ok(new { IsValid = true, Message = "Valid ID. Verified against secure database." });
+        }
+
+        return Ok(new { IsValid = false, Message = "Fake or Unregistered ID detected." });
+    }
+// ------------------------------------------------------------------
+    // 3. ADMIN DASHBOARD: Get all saved IDs
+    // ------------------------------------------------------------------
+    [HttpGet("all-ids")]
+    [Authorize(Roles = "Admin")] // <--- Only Admins can see the list!
+    public async Task<IActionResult> GetAllIds()
+    {
+        var ids = await _context.GovernmentIds.ToListAsync();
+        return Ok(ids);
+    }
+
+    // ------------------------------------------------------------------
+    // 4. ADMIN DASHBOARD: Delete an ID by its database ID
+    // ------------------------------------------------------------------
+    [HttpDelete("delete-id/{id}")]
+    [Authorize(Roles = "Admin")] // <--- Only Admins can delete!
+    public async Task<IActionResult> DeleteId(int id)
+    {
+        var record = await _context.GovernmentIds.FindAsync(id);
+        if (record == null)
+            return NotFound(new { Message = "ID not found in database." });
+
+        _context.GovernmentIds.Remove(record);
+        await _context.SaveChangesAsync();
+
+        return Ok(new { Message = "Record successfully deleted." });
     }
 }

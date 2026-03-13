@@ -1,5 +1,5 @@
 
-export type DocType = 'AADHAAR' | 'PAN' | 'VOTER_ID' | 'PASSPORT' | 'PASSBOOK' | 'UNKNOWN';
+export type DocType = 'AADHAAR' | 'PAN' | 'VOTER_ID' | 'PASSPORT' | 'UNKNOWN';
 
 // Fix: Added missing PANDetails interface for validation results
 export interface PANDetails {
